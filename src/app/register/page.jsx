@@ -10,10 +10,10 @@ function RegisterPage() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
 
 
-
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (password !== confirmPassword) {
             setError("Passwords do not match");
@@ -24,7 +24,50 @@ function RegisterPage() {
             setError("Please complete all inputs");
             return;
     }
+
+    try{
+
+        const resCheckUser =  await fetch("/api/checkUser", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email })
+        })
+
+        const { user } = await resCheckUser.json();
+
+        if (user){
+            setError("User with this email already exists");
+            return;
+        }
+
+
+        const res = await fetch("/api/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ name, email, password 
+
+            }),
+        })
+
+        if (res.ok){
+            const form = e.target;
+            setError("")
+            setSuccess("User registered successfully")
+            form.reset();
+        }else{
+            console.log("User registration failed.")
+        }
+
+
+    }catch(err){
+        console.log("Error during registration:", err);
+    }
 }
+
 
 
   return (
@@ -39,6 +82,12 @@ function RegisterPage() {
             {error && (
                 <div className=" bg-red-500 w-fit text-sm text-white py-1 px-3 rounded-md mt-2">
                     {error}
+                </div>
+            )}
+
+             {success && (
+                <div className=" bg-green-500 w-fit text-sm text-white py-1 px-3 rounded-md mt-2">
+                    {success}
                 </div>
             )}
             <input onChange={(e) => setName(e.target.value)} className="block bg-gray-300 p-2 my-2 rounded-md" type="text" placeholder="Enter your name"/>
